@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📐 Логарифмы — Флеш-карточки</title>
+<style>
+  @import url('https://cdn.fontsource.org/css/fontsource/segoe-print/400.css');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe Print', 'Comic Sans MS', 'Bradley Hand', cursive;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 30%, #0f3460 70%, #1a1a2e 100%);
+    color: #fff;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .bg-symbols {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .bg-symbols span {
+    position: absolute;
+    font-size: 1.8rem;
+    opacity: 0.06;
+    animation: floatSymbol 18s infinite linear;
+  }
+
+  @keyframes floatSymbol {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.06; }
+    90% { opacity: 0.06; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header h1 {
+    text-align: center;
+    font-size: clamp(1.5rem, 4vw, 2.3rem);
+    background: linear-gradient(90deg, #f6d365, #fda085, #f6d365);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s linear infinite;
+    margin-bottom: 15px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .progress-text {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-container {
+    width: 100%;
+    max-width: 520px;
+    height: 12px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #f6d365, #fda085);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .card-scene {
+    width: 100%;
+    max-width: 580px;
+    height: 340px;
+    perspective: 1200px;
+    margin-bottom: 25px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transition: transform 0.7s cubic-bezier(0.4, 0.0, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+
+  .card-inner.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.05);
+  }
+
+  .card-front {
+    background: linear-gradient(145deg, #e8f8ff 0%, #bce8f5 40%, #a3d9f0 100%);
+    color: #1a3a5c;
+  }
+
+  .card-front .card-badge {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    font-size: 0.8rem;
+    color: #5a8aaa;
+    background: rgba(255,255,255,0.55);
+    padding: 4px 14px;
+    border-radius: 20px;
+  }
+
+  .card-front .label {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #5a8aaa;
+    margin-bottom: 18px;
+  }
+
+  .card-front .question-text {
+    font-size: clamp(1.05rem, 3vw, 1.45rem);
+    line-height: 1.55;
+    color: #1a3a5c;
+  }
+
+  .card-front .hint {
+    margin-top: 22px;
+    font-size: 0.85rem;
+    color: #7ab0c9;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .card-back {
+    background: linear-gradient(145deg, #fff5eb 0%, #ffcc80 40%, #ffb74d 100%);
+    color: #5d3a1a;
+    transform: rotateY(180deg);
+  }
+
+  .card-back .card-badge {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    font-size: 0.8rem;
+    color: #c47a30;
+    background: rgba(255,255,255,0.4);
+    padding: 4px 14px;
+    border-radius: 20px;
+  }
+
+  .card-back .label {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #c47a30;
+    margin-bottom: 18px;
+  }
+
+  .card-back .answer-text {
+    font-size: clamp(1.2rem, 3.5vw, 1.75rem);
+    font-weight: bold;
+    line-height: 1.4;
+    color: #4a2a0a;
+    margin-bottom: 12px;
+  }
+
+  .card-back .explanation {
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    line-height: 1.55;
+    color: #7a4a1a;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+    margin-bottom: 15px;
+  }
+
+  .btn-group.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+  }
+
+  .btn {
+    padding: 14px 36px;
+    font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    min-width: 160px;
+  }
+
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.25); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-know { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #1a4a2a; }
+  .btn-dont-know { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #4a1a2a; }
+
+  .btn-next {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    display: none;
+    padding: 14px 36px;
+    font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+  }
+
+  .btn-next:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.25); }
+
+  .btn-next.visible {
+    display: inline-block;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+  }
+
+  .start-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: fadeInUp 0.8s ease;
+  }
+
+  .start-screen.hidden { display: none; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .start-icon { font-size: 4.5rem; margin-bottom: 18px; }
+  .start-title {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, #f6d365, #fda085, #f6d365);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s linear infinite;
+  }
+
+  .start-desc {
+    font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 28px;
+    line-height: 1.65;
+    max-width: 460px;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 18px 55px;
+    font-size: 1.3rem;
+    font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+    font-weight: bold;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-start:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.25); }
+
+  .game-screen { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .game-screen.hidden { display: none; }
+
+  .results-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    animation: fadeInUp 0.8s ease;
+  }
+
+  .results-screen.visible { display: flex; }
+
+  .results-icon { font-size: 5rem; margin-bottom: 15px; animation: bounce 1s ease infinite; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  .results-title {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #f6d365, #fda085);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .results-score {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: bold;
+    margin: 15px 0;
+    color: #fff;
+  }
+
+  .results-feedback {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 25px;
+    line-height: 1.6;
+    max-width: 500px;
+  }
+
+  .results-details {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .detail-item {
+    background: rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 16px 28px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .detail-item .detail-num { font-size: 2.2rem; font-weight: bold; }
+  .detail-item .detail-label { font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+  .detail-know .detail-num { color: #43e97b; }
+  .detail-dont-know .detail-num { color: #f5576c; }
+
+  .btn-restart {
+    background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+    color: #5a3a1a;
+    padding: 18px 50px;
+    font-size: 1.3rem;
+    font-family: 'Segoe Print', 'Comic Sans MS', cursive;
+    font-weight: bold;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-restart:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.25); }
+
+  .stars-container {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: starFly 3s ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes starFly {
+    0% { opacity: 1; transform: translate(0, 0) scale(0) rotate(0deg); }
+    20% { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(144deg); }
+    100% { opacity: 0; transform: translate(var(--tx-final), var(--ty-final)) scale(0.3) rotate(720deg); }
+  }
+
+  @media (max-width: 600px) {
+    .card-scene { height: 310px; }
+    .card-face { padding: 24px 18px; }
+    .btn { padding: 12px 26px; min-width: 140px; }
+  }
+
+  @media (max-width: 400px) {
+    .card-scene { height: 290px; }
+    .btn-group { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-symbols" id="bgSymbols"></div>
+<div class="stars-container" id="starsContainer"></div>
+
+<div class="container">
+  <div class="start-screen" id="startScreen">
+    <div class="start-icon">😎📖💥</div>
+    <h1 class="start-title">Свойства логарифмов</h1>
+    <p class="start-desc">
+      22 карточки с заданиями по свойствам логарифмов! 
+      Нажми на карточку, чтобы увидеть ответ, а затем оцени свои знания. ✅🚀
+    </p>
+    <button class="btn-start" onclick="startGame()">Начать игру 🎯</button>
+  </div>
+
+  <div class="game-screen hidden" id="gameScreen">
+    <div class="header"><h1>📐 Свойства логарифмов</h1></div>
+    <p class="progress-text" id="progressText">Вопрос 1 из 22</p>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="card-scene" id="cardScene" onclick="flipCard()">
+      <div class="card-inner" id="cardInner">
+        <div class="card-face card-front">
+          <span class="card-badge" id="cardNumFront">1 / 22</span>
+          <div class="label">📖 Вопрос</div>
+          <p class="question-text" id="questionText"></p>
+          <div class="hint">👆 Нажми, чтобы перевернуть</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-badge" id="cardNumBack">1 / 22</span>
+          <div class="label">✅ Ответ</div>
+          <p class="answer-text" id="answerText"></p>
+          <p class="explanation" id="explanationText"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group" id="answerBtns">
+      <button class="btn btn-dont-know" onclick="handleAnswer(false)">🤔 Не знаю</button>
+      <button class="btn btn-know" onclick="handleAnswer(true)">😎 Знаю</button>
+    </div>
+
+    <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Следующий вопрос ➡️</button>
+  </div>
+
+  <div class="results-screen" id="resultsScreen">
+    <div class="results-icon" id="resultsIcon">👑</div>
+    <h2 class="results-title" id="resultsTitle">Игра завершена!</h2>
+    <div class="results-score" id="resultsScore">X из 22</div>
+    <p class="results-feedback" id="resultsFeedback"></p>
+    <div class="results-details">
+      <div class="detail-item detail-know"><div class="detail-num" id="knowCount">0</div><div class="detail-label">✅ Знаю</div></div>
+      <div class="detail-item detail-dont-know"><div class="detail-num" id="dontKnowCount">0</div><div class="detail-label">🤔 Не знаю</div></div>
+    </div>
+    <button class="btn-restart" onclick="restartGame()">Начать заново 🔄</button>
+  </div>
+</div>
+
+<script>
+  const cardsData = [
+    {
+      question: "Логарифм единицы:\nlogₐ(1) = ?",
+      answer: "logₐ(1) = 0",
+      explanation: "Логарифм единицы по любому основанию (a > 0, a ≠ 1) всегда равен нулю."
+    },
+    {
+      question: "Логарифм основания:\nlogₐ(a) = ?",
+      answer: "logₐ(a) = 1",
+      explanation: "Логарифм числа по самому себе равен единице, так как a¹ = a."
+    },
+    {
+      question: "Логарифм произведения:\nlogₐ(b · c) = ?",
+      answer: "logₐ(b) + logₐ(c)",
+      explanation: "Логарифм произведения равен сумме логарифмов сомножителей. Это одно из базовых свойств."
+    },
+    {
+      question: "Логарифм частного:\nlogₐ(b / c) = ?",
+      answer: "logₐ(b) − logₐ(c)",
+      explanation: "Логарифм частного равен разности логарифмов делимого и делителя."
+    },
+    {
+      question: "Логарифм степени:\nlogₐ(bᶜ) = ?",
+      answer: "c · logₐ(b)",
+      explanation: "Показатель степени можно выносить за знак логарифма как множитель."
+    },
+    {
+      question: "Вынесение показателя основания:\nlog_(aᵖ)(b) = ?",
+      answer: "(1/p) · logₐ(b)",
+      explanation: "Показатель степени основания логарифма выносится в виде обратного множителя."
+    },
+    {
+      question: "Объединённое свойство (степень в основании и аргументе):\nlog_(aᵖ)(b^q) = ?",
+      answer: "(q/p) · logₐ(b)",
+      explanation: "Показатель аргумента умножается, показатель основания — делится: q/p."
+    },
+    {
+      question: "Логарифм корня:\nlogₐ(ᵏ√b) = ?",
+      answer: "(1/k) · logₐ(b)",
+      explanation: "Корень k-й степени — это степень 1/k. Показатель 1/k выносится за знак логарифма."
+    },
+    {
+      question: "Формула перехода к новому основанию:\nlogₐ(b) = ?",
+      answer: "log_c(b) / log_c(a)",
+      explanation: "Логарифм можно выразить через любое другое основание c > 0, c ≠ 1."
+    },
+    {
+      question: "Перестановка основания и аргумента:\nlogₐ(b) = ?",
+      answer: "1 / log_b(a)",
+      explanation: "Это следствие формулы перехода: logₐ(b) = log_b(b) / log_b(a) = 1 / log_b(a)."
+    },
+    {
+      question: "Основное логарифмическое тождество:\na^(logₐ(b)) = ?",
+      answer: "b",
+      explanation: "Это фундаментальное тождество: показательная и логарифмическая функции взаимно обратны."
+    },
+    {
+      question: "Представь в виде логарифма:\n0 = ?",
+      answer: "logₐ(1)",
+      explanation: "Поскольку logₐ(1) = 0, ноль можно записать как логарифм единицы по любому основанию."
+    },
+    {
+      question: "Представь в виде логарифма:\n1 = ?",
+      answer: "logₐ(a)",
+      explanation: "Единица — это логарифм основания по самому себе."
+    },
+    {
+      question: "Представь в виде логарифма:\nlogₐ(b) + logₐ(c) = ?",
+      answer: "logₐ(b · c)",
+      explanation: "Сумма логарифмов равна логарифму произведения."
+    },
+    {
+      question: "Представь в виде логарифма:\nlogₐ(b) − logₐ(c) = ?",
+      answer: "logₐ(b / c)",
+      explanation: "Разность логарифмов равна логарифму частного."
+    },
+    {
+      question: "Представь в виде логарифма:\nc · logₐ(b) = ?",
+      answer: "logₐ(bᶜ)",
+      explanation: "Множитель перед логарифмом можно внести в показатель степени аргумента."
+    },
+    {
+      question: "Представь в виде логарифма:\n(1/p) · logₐ(b) = ?  (p ≠ 0)",
+      answer: "log_(aᵖ)(b)",
+      explanation: "Множитель 1/p превращает основание a в aᵖ. Также это logₐ(b^(1/p)) = logₐ(ᵖ√b)."
+    },
+    {
+      question: "Представь в виде логарифма:\n(q/p) · logₐ(b) = ?",
+      answer: "log_(aᵖ)(b^q)",
+      explanation: "Множитель q/p вносит q в степень аргумента и p в степень основания."
+    },
+    {
+      question: "Представь в виде логарифма:\n(1/k) · logₐ(b) = ?",
+      answer: "logₐ(ᵏ√b)",
+      explanation: "Множитель 1/k = показатель степени 1/k, то есть корень k-й степени."
+    },
+    {
+      question: "Представь в виде логарифма:\nlog_c(b) / log_c(a) = ?  (c > 0, c ≠ 1)",
+      answer: "logₐ(b)",
+      explanation: "Это формула перехода к новому основению в обратную сторону."
+    },
+    {
+      question: "Представь в виде логарифма:\n1 / log_b(a) = ?  (b ≠ 1)",
+      answer: "logₐ(b)",
+      explanation: "Перестановка основания и аргумента: обратная величина меняет местами основание и аргумент."
+    },
+    {
+      question: "Представь в виде степени числа a:\nb = ?",
+      answer: "a^(logₐ(b))",
+      explanation: "Это основное логарифмическое тождество, записанное для выражения b через степень a."
+    }
+  ];
+
+  let currentCard = 0;
+  let knowCount = 0;
+  let dontKnowCount = 0;
+  let isFlipped = false;
+  let hasAnswered = false;
+
+  function createBgSymbols() {
+    const container = document.getElementById('bgSymbols');
+    const symbols = ['log', 'ln', 'lg', '∫', 'π', '√', '∞', 'Δ', '±', '≈', '≠', '≤', '≥', '∝', 'α', 'β', 'γ', 'ε', 'φ', 'ψ', 'ω', 'θ', 'μ', 'σ'];
+    for (let i = 0; i < 25; i++) {
+      const span = document.createElement('span');
+      span.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      span.style.left = Math.random() * 100 + '%';
+      span.style.fontSize = (1 + Math.random() * 2.5) + 'rem';
+      span.style.animationDuration = (12 + Math.random() * 18) + 's';
+      span.style.animationDelay = (Math.random() * 15) + 's';
+      container.appendChild(span);
+    }
+  }
+
+  createBgSymbols();
+
+  function startGame() {
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('gameScreen').classList.remove('hidden');
+    currentCard = 0;
+    knowCount = 0;
+    dontKnowCount = 0;
+    loadCard();
+  }
+
+  function loadCard() {
+    const card = cardsData[currentCard];
+    document.getElementById('questionText').textContent = card.question;
+    document.getElementById('answerText').textContent = card.answer;
+    document.getElementById('explanationText').textContent = card.explanation;
+    document.getElementById('cardNumFront').textContent = (currentCard + 1) + ' / ' + cardsData.length;
+    document.getElementById('cardNumBack').textContent = (currentCard + 1) + ' / ' + cardsData.length;
+    document.getElementById('progressText').textContent = 'Вопрос ' + (currentCard + 1) + ' из ' + cardsData.length;
+    document.getElementById('progressBar').style.width = ((currentCard) / cardsData.length * 100) + '%';
+
+    isFlipped = false;
+    hasAnswered = false;
+    document.getElementById('cardInner').classList.remove('flipped');
+    document.getElementById('answerBtns').classList.remove('visible');
+    const nb = document.getElementById('nextBtn');
+    nb.style.display = 'none';
+    nb.classList.remove('visible');
+  }
+
+  function flipCard() {
+    if (hasAnswered) return;
+    isFlipped = !isFlipped;
+    document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+    if (isFlipped) {
+      setTimeout(() => {
+        document.getElementById('answerBtns').classList.add('visible');
+      }, 400);
+    }
+  }
+
+  function handleAnswer(isKnow) {
+    if (!isFlipped) return;
+    hasAnswered = true;
+    if (isKnow) { knowCount++; } else { dontKnowCount++; }
+    document.getElementById('answerBtns').classList.remove('visible');
+    const nb = document.getElementById('nextBtn');
+    nb.style.display = 'inline-block';
+    setTimeout(() => { nb.classList.add('visible'); }, 50);
+  }
+
+  function nextQuestion() {
+    currentCard++;
+    if (currentCard >= cardsData.length) {
+      showResults();
+    } else {
+      loadCard();
+    }
+  }
+
+  function showResults() {
+    document.getElementById('gameScreen').classList.add('hidden');
+    document.getElementById('resultsScreen').classList.add('visible');
+    document.getElementById('progressBar').style.width = '100%';
+
+    const total = cardsData.length;
+    document.getElementById('resultsScore').textContent = knowCount + ' из ' + total;
+    document.getElementById('knowCount').textContent = knowCount;
+    document.getElementById('dontKnowCount').textContent = dontKnowCount;
+
+    let feedback = '';
+    let icon = '';
+
+    if (knowCount >= 20) {
+      icon = '👑✨😎';
+      feedback = 'Ты просто невероятен! Такой результат — настоящий успех. Ты отлично знаешь свойства логарифмов! Так держать, ты умница! 🏆';
+    } else if (knowCount >= 16) {
+      icon = '🌟🎉💪';
+      feedback = 'Отличный результат! Ты хорошо разбираешься в свойствах логарифмов. Ещё немного практики — и будет идеально. Ты молодец!';
+    } else if (knowCount >= 12) {
+      icon = '📚🔥💫';
+      feedback = 'Неплохой результат! Ты знаешь больше половины — это уже здорово. Повтори те темы, которые вызвали затруднения, и ты станешь ещё лучше!';
+    } else if (knowCount >= 8) {
+      icon = '💡📖✨';
+      feedback = 'Есть над чем поработать, но ты уже на пути к успеху! Повтори формулы логарифмов и попробуй снова. У тебя всё получится!';
+    } else {
+      icon = '🌱💫🌈';
+      feedback = 'Не расстраивайся! Каждый эксперт когда-то начинал с нуля. Повтори теорию о свойствах логарифмов и попробуй ещё раз. Ты справишься!';
+    }
+
+    document.getElementById('resultsIcon').textContent = icon;
+    document.getElementById('resultsFeedback').textContent = feedback;
+
+    launchStars();
+  }
+
+  function launchStars() {
+    const container = document.getElementById('starsContainer');
+    container.innerHTML = '';
+    const starEmojis = ['⭐', '🌟', '✨', '💫', '🌠', '⚡', '🔆', '💖', '🎉', '🏆'];
+
+    function createStarBurst() {
+      for (let i = 0; i < 60; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.textContent = starEmojis[Math.floor(Math.random() * starEmojis.length)];
+        const startX = window.innerWidth / 2 + (Math.random() - 0.5) * 200;
+        const startY = window.innerHeight / 2;
+        star.style.left = startX + 'px';
+        star.style.top = startY + 'px';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 200 + Math.random() * 600;
+        const tx = Math.cos(angle) * dist * 0.3;
+        const ty = Math.sin(angle) * dist * 0.3 - 200;
+        const txFinal = Math.cos(angle) * dist;
+        const tyFinal = Math.sin(angle) * dist;
+        star.style.setProperty('--tx', tx + 'px');
+        star.style.setProperty('--ty', ty + 'px');
+        star.style.setProperty('--tx-final', txFinal + 'px');
+        star.style.setProperty('--ty-final', tyFinal + 'px');
+        star.style.fontSize = (0.8 + Math.random() * 1.5) + 'rem';
+        star.style.animationDuration = (2 + Math.random() * 3) + 's';
+        star.style.animationDelay = (Math.random() * 1.5) + 's';
+        container.appendChild(star);
+      }
+    }
+
+    createStarBurst();
+    setTimeout(createStarBurst, 2000);
+    setTimeout(createStarBurst, 4000);
+    setTimeout(createStarBurst, 6000);
+  }
+
+  function restartGame() {
+    document.getElementById('resultsScreen').classList.remove('visible');
+    document.getElementById('starsContainer').innerHTML = '';
+    document.getElementById('startScreen').classList.remove('hidden');
+  }
+</script>
+</body>
+</html>
+
